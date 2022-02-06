@@ -218,13 +218,13 @@ public string GetCertificateKey(X509Certificate2 cert)
 
 > ** On successful code execution a `Uploaded!` message will be printed out to indicate a successful `200 OK` response code returned from the API: (see below example)**
 
-[image](images/1.png)
+[[https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/images/1.png|alt=octocat]]
 
 > To confirm the existent of the newly added certificate, we can do a `GET` request to the following Graph API, see below screenshots.
 ```http
   https://graph.microsoft.com/v1.0/applications/2126b082-180a-4525-8300-ea6465769c41
 ```
-[image](images/2.png)
+[[https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/images/2.png|alt=octocat]]
 
 ### To remove a certificate for the application you can use one of the below methods.
 
