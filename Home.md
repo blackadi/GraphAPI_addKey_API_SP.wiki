@@ -228,11 +228,10 @@ public string GetCertificateKey(X509Certificate2 cert)
 
 ### To remove a certificate for the application you can use one of the below methods.
 
-1. Using [RemoveKey method located here](https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/GraphAPI.cs#L57) to directly call the API.
-2. Or [RemoveKey_GraphSDK](https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/GraphSDK.cs#L59) to utilize Graph SDK instead.
+1. Using [RemoveKey method located here](https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/GraphAPI.cs#L96) to directly call the API.
+2. Or [RemoveKey_GraphSDK](https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/GraphSDK.cs#L52) to utilize Graph SDK instead.
 
 > **Also you can utilize the same code to call `service principal` API instead of `application` API to upload a certificate via replacing the following methods.**
-> 1. Changing the `url` value in `AddKey` [method](https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/GraphAPI.cs#L18) from `$"https://graph.microsoft.com/v1.0/applications/{objectId}/addKey"` to `$"https://graph.microsoft.com/v1.0/servicePrincipals/{objectId}/addKey"`
-> 2. Do the same for `RemoveKey` [method](https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/GraphAPI.cs#L57).
-> 3. Also using the Graph SDK you can change `AddKey_GraphSDK` [method]() to call `graphClient.ServicePrincipals[objectId]` instead of `graphClient.Applications[objectId]` as [documented here](https://docs.microsoft.com/en-us/graph/api/serviceprincipal-addkey?view=graph-rest-1.0&tabs=csharp#request)
-> 4. Do the same for `RemoveKey_GraphSDK` [method](https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/GraphSDK.cs#L59) and replace `graphClient.Applications[objectId]` with `graphClient.ServicePrincipals[objectId]` as [documented here](https://docs.microsoft.com/en-us/graph/api/serviceprincipal-removekey?view=graph-rest-1.0&tabs=csharp#request).
+> 1. Open the `appsettings.json` file.
+> 1. Find the app key `ApiUrl` and replace `https://graph.microsoft.com/v1.0/applications/` with `https://graph.microsoft.com/v1.0/servicePrincipals/` .
+> 1. For Graph SDK, change the methods inside `GraphSDK.cs` from `graphClient.Applications[objectId]` to `graphClient.ServicePrincipals[objectId]` as [documented here](https://docs.microsoft.com/en-us/graph/api/serviceprincipal-addkey?view=graph-rest-1.0&tabs=csharp#request).
