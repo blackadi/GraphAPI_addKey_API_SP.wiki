@@ -8,7 +8,7 @@ MS Graph addKey API can be used to add a new certficate to any application. The 
 - Valid certificate. (_For the sake of this example, we will use a self-signed certificate_)
 - Consent to the needed [permissions](https://docs.microsoft.com/en-us/graph/api/application-addkey?view=graph-rest-1.0&tabs=http#permissions).
 - [Registered application](https://docs.microsoft.com/en-us/graph/auth-register-app-v2).
-- Rest API Client tool.<br />
+- Rest API Client tool. <br />
 
 ### [Create a new self-signed public certificate to authenticate your application](https://docs.microsoft.com/en-us/azure/active-directory/develop/howto-create-self-signed-certificate). (_Optional Step!_) 
 
