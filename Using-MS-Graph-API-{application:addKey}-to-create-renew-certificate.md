@@ -61,40 +61,63 @@ In this tutorial, we will make use of the official assertion format [documented 
 
 **The `GenerateClientAssertion` [method](https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/GraphAPI.cs#L120) will generate `client_assertion` **
 ```cs
-public string GenerateClientAssertion(string aud, string clientId, X509Certificate2 signingCert, string tenantID)
-        {
-            Guid guid = Guid.NewGuid();
+public string GeneratePoPToken(string objectId, string aud, X509Certificate2 signingCert)
+{
+    Guid guid = Guid.NewGuid();
 
-            // aud and iss are the only required claims.
-            var claims = new Dictionary<string, object>()
-            {
-                { "aud", aud },
-                { "iss", clientId },
-                { "sub", clientId },
-                { "jti", guid}
-            };
+    // aud and iss are the only required claims.
+    var claims = new Dictionary<string, object>()
+    {
+        { "aud", aud },
+        { "iss", objectId }
+    };
 
-            // token validity should not be more than 10 minutes
-            var now = DateTime.UtcNow;
-            var securityTokenDescriptor = new Microsoft.IdentityModel.Tokens.SecurityTokenDescriptor
-            {
-                Claims = claims,
-                NotBefore = now,
-                Expires = now.AddMinutes(10),
-                SigningCredentials = new X509SigningCredentials(signingCert)
-            };
+    // token validity should not be more than 10 minutes
+    var now = DateTime.UtcNow;
+    var securityTokenDescriptor = new Microsoft.IdentityModel.Tokens.SecurityTokenDescriptor
+    {
+        Claims = claims,
+        NotBefore = now,
+        Expires = now.AddMinutes(10),
+        SigningCredentials = new X509SigningCredentials(signingCert)
+    };
 
-            var handler = new JsonWebTokenHandler();
-            // Get Client Assertion
-            var client_assertion = handler.CreateToken(securityTokenDescriptor);
+    var handler = new JsonWebTokenHandler();
+    var poP = handler.CreateToken(securityTokenDescriptor);
 
-            return client_assertion;
-        }
+    return poP;
+}
 ```
 
-Then, the `client_assertion` will be used to generate `accessToken` using [client credentials flow](https://docs.microsoft.com/en-us/azure/active-directory/develop/v2-oauth2-client-creds-grant-flow#second-case-access-token-request-with-a-certificate).
+Then, the `client_assertion` will be used to generate `accessToken` using [client credentials flow](https://docs.microsoft.com/en-us/azure/active-directory/develop/v2-oauth2-client-creds-grant-flow#second-case-access-token-request-with-a-certificate) via `GenerateAccessTokenWithClientAssertion` [method](https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/GraphAPI.cs#L150).
+```cs
+public string GenerateAccessTokenWithClientAssertion(string aud, string client_assertion, string clientId, X509Certificate2 signingCert, string tenantID)
+{
+    // GET ACCESS TOKEN
+    var data = new[]
+    {
+        new KeyValuePair<string, string>("client_id", clientId),
+        new KeyValuePair<string, string>("client_assertion_type", "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"),
+        new KeyValuePair<string, string>("client_assertion", client_assertion),
+        new KeyValuePair<string, string>("grant_type", "client_credentials"),
+        new KeyValuePair<string, string>("scope", "https://graph.microsoft.com/.default"),
+    };
 
-[image](images/2.png)
+    var client = new HttpClient();
+    var url = $"https://login.microsoftonline.com/{tenantID}/oauth2/v2.0/token";
+    var res = client.PostAsync(url, new FormUrlEncodedContent(data)).GetAwaiter().GetResult();
+    var token = "";
+    using (HttpResponseMessage response = res)
+    {
+        response.EnsureSuccessStatusCode();
+        string responseBody = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+        JObject obj = JObject.Parse(responseBody);
+        token = (string)obj["access_token"];
+    }
+
+    return token;
+}
+```
 
 Now, the access token will be returned.
 
@@ -104,11 +127,37 @@ Now, the access token will be returned.
 
 You can refer to this official code [sample](https://docs.microsoft.com/en-us/graph/application-rollkey-prooftoken) to generate proof of possession token 
 
-[image](images/3.png)
+```cs
+public string GeneratePoPToken(string objectId, string aud, X509Certificate2 signingCert)
+{
+    Guid guid = Guid.NewGuid();
 
+    // aud and iss are the only required claims.
+    var claims = new Dictionary<string, object>()
+    {
+    { "aud", aud },
+    { "iss", objectId }
+    };
+
+    // token validity should not be more than 10 minutes
+    var now = DateTime.UtcNow;
+    var securityTokenDescriptor = new Microsoft.IdentityModel.Tokens.SecurityTokenDescriptor
+    {
+        Claims = claims,
+        NotBefore = now,
+        Expires = now.AddMinutes(10),
+        SigningCredentials = new X509SigningCredentials(signingCert)
+    };
+
+    var handler = new JsonWebTokenHandler();
+    var poP = handler.CreateToken(securityTokenDescriptor);
+    // Console.WriteLine("\n\"Generate Proof of Possession Token:\"\n--------------------------------------------");
+    // Console.WriteLine($"PoP: {poP}");
+
+    return poP;
+}
+```
 On successful code execution, the PoP will be returned.
-
-[image](images/4.png)
 
 Now, we have both access_token and PoP which will be used to call addKey API.
 
@@ -116,19 +165,61 @@ Now, we have both access_token and PoP which will be used to call addKey API.
 
 **All the required properties have been added to the request body and a successful `200 OK` response code should be returned.**
 
-[image](images/5.png)
+```cs
+public HttpStatusCode AddKeyWithPassword(string poP, string objectId, string api, string accessToken)
+{
+    var client = new HttpClient();
+    var url = $"{api}{objectId}/addKey";
+
+    var defaultRequestHeaders = client.DefaultRequestHeaders;
+    if (defaultRequestHeaders.Accept == null || !defaultRequestHeaders.Accept.Any(m => m.MediaType == "application/json"))
+    {
+        client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+    }
+    defaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+    // Get the new certificate info which will be uploaded via the graph API 
+    string pfxFilePath = "cert which will be added via API call\\newCertToUpload.pfx";
+    string password = "Test@123";
+    X509Certificate2 CurrentCertUsed = new X509Certificate2(pfxFilePath, password);
+    var key = new Helper().GetCertificateKey(CurrentCertUsed);
+
+    var payload = new
+    {
+        keyCredential = new
+        {
+            type = "X509CertAndPassword",
+            usage = "Sign",
+            key,
+        },
+        passwordCredential = new
+        {
+            secretText = password,
+        },
+        proof = poP
+    };
+    var stringPayload = JsonConvert.SerializeObject(payload);
+    var httpContent = new StringContent(stringPayload, Encoding.UTF8, "application/json");
+
+    var res = client.PostAsync(url, httpContent).GetAwaiter().GetResult();
+
+    return res.StatusCode;
+}
+```
 
 ##### **_The provided code in this tutorial can be used to extract certificate key as follow:_**
  - Using `GetCertificateKey` method in the `Helper` class as follow :
-[image](images/6.png)
+```cs
+public string GetCertificateKey(X509Certificate2 cert)
+{
+    return Convert.ToBase64String(cert.GetRawCertData());
+}
+```
 
-- On successful code execution, the below result will be returned:
-[image](images/7.png)
-
-**`Uploaded!` message will be printed out to indicate a successful `200 OK` response code returned from the API: (see below example)**
+> ** On successful code execution a `Uploaded!` message will be printed out to indicate a successful `200 OK` response code returned from the API: (see below example)**
 [image](images/8.png)
 
-To confirm the existent of the newly added certificate, we can do a `GET` request to the following Graph API, see below screenshots.
+> To confirm the existent of the newly added certificate, we can do a `GET` request to the following Graph API, see below screenshots.
 ```http
   https://graph.microsoft.com/v1.0/applications/2126b082-180a-4525-8300-ea6465769c41
 ```
