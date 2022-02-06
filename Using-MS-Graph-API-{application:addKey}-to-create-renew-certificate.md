@@ -105,7 +105,7 @@ To confirm the existent of the newly added certificate, we can do a `GET` reques
 ```
 [image](images/9.png)
 
-#### To remove a certificate for the application you can use one of the below methods.
+### To remove a certificate for the application you can use one of the below methods.
 
 1. Using [RemoveKey method located here](https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/GraphAPI.cs#L57) to directly call the API.
 2. Or [RemoveKey_GraphSDK](https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/GraphSDK.cs#L59) to utilize Graph SDK instead.
