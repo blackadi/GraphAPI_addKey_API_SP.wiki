@@ -59,7 +59,7 @@ Now, the test certificate is now ready to be used.
 
 In this tutorial, we will make use of the official assertion format [documented here](https://docs.microsoft.com/en-us/azure/active-directory/develop/active-directory-certificate-credentials#assertion-format) to generate `client_assertion`.
 
-**The `GenerateClientAssertion` [method](https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/GraphAPI.cs#L120) will generate `client_assertion` **
+**The `GenerateClientAssertion` [method](https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/GraphAPI.cs#L120) will generate `client_assertion`**
 ```cs
 public string GeneratePoPToken(string objectId, string aud, X509Certificate2 signingCert)
 {
