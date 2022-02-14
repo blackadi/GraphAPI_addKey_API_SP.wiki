@@ -61,31 +61,34 @@ In this tutorial, we will make use of the official assertion format [documented 
 
 **The `GenerateClientAssertion` [method](https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/GraphAPI.cs#L120) will generate `client_assertion`**
 ```cs
-public string GeneratePoPToken(string objectId, string aud, X509Certificate2 signingCert)
+public string GenerateClientAssertion(string aud, string clientId, X509Certificate2 signingCert, string tenantID)
 {
     Guid guid = Guid.NewGuid();
 
-    // aud and iss are the only required claims.
-    var claims = new Dictionary<string, object>()
-    {
-        { "aud", aud },
-        { "iss", objectId }
-    };
+            // aud and iss are the only required claims.
+            var claims = new Dictionary<string, object>()
+            {
+                { "aud", aud },
+                { "iss", clientId },
+                { "sub", clientId },
+                { "jti", guid}
+            };
 
-    // token validity should not be more than 10 minutes
-    var now = DateTime.UtcNow;
-    var securityTokenDescriptor = new Microsoft.IdentityModel.Tokens.SecurityTokenDescriptor
-    {
-        Claims = claims,
-        NotBefore = now,
-        Expires = now.AddMinutes(10),
-        SigningCredentials = new X509SigningCredentials(signingCert)
-    };
+            // token validity should not be more than 10 minutes
+            var now = DateTime.UtcNow;
+            var securityTokenDescriptor = new Microsoft.IdentityModel.Tokens.SecurityTokenDescriptor
+            {
+                Claims = claims,
+                NotBefore = now,
+                Expires = now.AddMinutes(10),
+                SigningCredentials = new X509SigningCredentials(signingCert)
+            };
 
-    var handler = new JsonWebTokenHandler();
-    var poP = handler.CreateToken(securityTokenDescriptor);
+            var handler = new JsonWebTokenHandler();
+            // Get Client Assertion
+            var client_assertion = handler.CreateToken(securityTokenDescriptor);
 
-    return poP;
+            return client_assertion;;
 }
 ```
 
