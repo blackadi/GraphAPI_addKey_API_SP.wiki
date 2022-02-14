@@ -219,20 +219,20 @@ public string GetCertificateKey(X509Certificate2 cert)
 }
 ```
 
-> ** On successful code execution a `Uploaded!` message will be printed out to indicate a successful `200 OK` response code returned from the API: (see below example)**
+> **On successful code execution a `Uploaded!` message will be printed out to indicate a successful `200 OK` response code returned from the API: (see below example)**
 
 [[https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/images/1.png|alt=octocat]]
 
 > To confirm the existent of the newly added certificate, we can do a `GET` request to the following Graph API, see below screenshots.
 ```http
-  https://graph.microsoft.com/v1.0/applications/2126b082-180a-4525-8300-ea6465769c41
+  https://graph.microsoft.com/v1.0/applications/{Object ID}
 ```
 [[https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/images/2.png|alt=octocat]]
 
 ### To remove a certificate for the application you can use one of the below methods.
 
 1. Using [RemoveKey method located here](https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/GraphAPI.cs#L96) to directly call the API.
-2. Or [RemoveKey_GraphSDK](https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/GraphSDK.cs#L52) to utilize Graph SDK instead.
+1. Or [RemoveKey_GraphSDK](https://github.com/blackadi/GraphAPI_addKey_API_SP/blob/main/GraphSDK.cs#L52) to utilize Graph SDK instead.
 
 > **Also you can utilize the same code to call `service principal` API instead of `application` API to upload a certificate via replacing the following methods.**
 > 1. Open the `appsettings.json` file.
