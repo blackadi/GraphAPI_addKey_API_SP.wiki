@@ -238,3 +238,7 @@ public string GetCertificateKey(X509Certificate2 cert)
 > 1. Open the `appsettings.json` file.
 > 1. Find the app key `ApiUrl` and replace `https://graph.microsoft.com/v1.0/applications/` with `https://graph.microsoft.com/v1.0/servicePrincipals/` .
 > 1. For Graph SDK, change the methods inside `GraphSDK.cs` from `graphClient.Applications[objectId]` to `graphClient.ServicePrincipals[objectId]` as [documented here](https://docs.microsoft.com/en-us/graph/api/serviceprincipal-addkey?view=graph-rest-1.0&tabs=csharp#request).
+
+REF:
+[servicePrincipal: addKey](https://learn.microsoft.com/en-us/graph/api/serviceprincipal-addkey?view=graph-rest-1.0&tabs=http)
+[Generate proof of possession tokens for rolling keys](https://learn.microsoft.com/en-us/graph/application-rollkey-prooftoken?tabs=csharp)
