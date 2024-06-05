@@ -1,5 +1,7 @@
 MS Graph addKey API can be used to add a new certficate to any application. The idea is to automate rolling application expiring keys via [addKey](https://docs.microsoft.com/en-us/graph/api/application-addkey?view=graph-rest-1.0&tabs=http) or [removeKey](https://docs.microsoft.com/en-us/graph/api/application-removekey?view=graph-rest-1.0&tabs=http).
 
+> **Source code can be found [here](https://github.com/blackadi/GraphAPI_addKey_API_SP)**
+
 ## Add a certificate to an existing application
 
 > **⛔ applications that don’t have any existing valid certificates (i.e.: no certificates have been added yet, or all certificates have expired), won’t be able to use this service action. [Update application](https://docs.microsoft.com/en-us/graph/api/application-update?view=graph-rest-1.0&tabs=http) can be used to perform an update instead.**
@@ -42,8 +44,6 @@ $mypwd = ConvertTo-SecureString -String "{myPassword}" -Force -AsPlainText  ## R
 ```ps
 Export-PfxCertificate -Cert $cert -FilePath "C:\Users\admin\Desktop\{privateKeyName}.pfx" -Password $mypwd   ## Specify your preferred location and replace {privateKeyName}
 ```
-
-Now, the test certificate is now ready to be used.
 
 > **_In this example, we will generate accessToken for authentication via [certificate credentials](https://docs.microsoft.com/en-us/azure/active-directory/develop/v2-oauth2-client-creds-grant-flow#second-case-access-token-request-with-a-certificate) instead of [client secret](https://docs.microsoft.com/en-us/azure/active-directory/develop/v2-oauth2-client-creds-grant-flow#first-case-access-token-request-with-a-shared-secret)._**
 > _To enable this, we need to generate a JSON Web Token (JWT) assertion signed with a certificate owned by the application._
@@ -122,7 +122,7 @@ public string GenerateAccessTokenWithClientAssertion(string aud, string client_a
 }
 ```
 
-Now, the access token will be returned.
+Now, the access token will be returned as [documented here](https://docs.microsoft.com/en-us/azure/active-directory/develop/v2-oauth2-client-creds-grant-flow#second-case-access-token-request-with-a-certificate).
 
 #### Second, we will [generating proof of possession tokens for rolling keys](https://docs.microsoft.com/en-us/graph/application-rollkey-prooftoken)
 
@@ -161,6 +161,7 @@ public string GeneratePoPToken(string objectId, string aud, X509Certificate2 sig
 }
 ```
 On successful code execution, the PoP will be returned.
+![PoP](https://blogs.aaddevsup.xyz/wp-content/uploads/2022/02/test-1024x174.png)
 
 Now, we have both access_token and PoP which will be used to call addKey API.
 
