@@ -243,9 +243,3 @@ public string GetCertificateKey(X509Certificate2 cert)
 REF:
 [servicePrincipal: addKey](https://learn.microsoft.com/en-us/graph/api/serviceprincipal-addkey?view=graph-rest-1.0&tabs=http)
 [Generate proof of possession tokens for rolling keys](https://learn.microsoft.com/en-us/graph/application-rollkey-prooftoken?tabs=csharp)
-
-# [Video](#tab/html)
-<figure class="video_container">
-  <iframe src="vid/test.mp4" frameborder="0" allowfullscreen="true"> 
-</iframe>
-</figure>
