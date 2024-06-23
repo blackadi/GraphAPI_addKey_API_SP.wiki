@@ -6,6 +6,9 @@ MS Graph addKey API can be used to add a new certficate to any application. The 
 
 > **⛔ applications that don’t have any existing valid certificates (i.e.: no certificates have been added yet, or all certificates have expired), won’t be able to use this service action. [Update application](https://docs.microsoft.com/en-us/graph/api/application-update?view=graph-rest-1.0&tabs=http) can be used to perform an update instead.**
 
+> [!IMPORTANT]  
+> **! This service actions are mainly used to help apps to <ins>_rotate their own keys_</ins> and <ins>_only supported for app-only flow_</ins>.**
+
 ### Prerequisite
 - Valid certificate. (_For the sake of this example, we will use a self-signed certificate_)
 - Consent to the needed [permissions](https://docs.microsoft.com/en-us/graph/api/application-addkey?view=graph-rest-1.0&tabs=http#permissions).
